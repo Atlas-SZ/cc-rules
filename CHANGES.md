@@ -8,6 +8,7 @@
 - Docs: README 移除 `examples/project-level/` 与 `examples/project-local/` 的示例与复制命令
 - Skills: 工作流默认不落盘文档(除非你明确要求创建/保存文件)
 - Rules: Pydantic 示例按 v2 风格调整(如需 v1, 以项目级规则覆盖)
+- Rules: 新增前端 UI 风格与工程规范(`examples/user-level/rules/frontend-style.md`)
 
 ## v2.2 (2025-12-13)
 

@@ -14,6 +14,7 @@ CC-Rules/
     │   ├── CLAUDE.md                 # 个人全局配置(v2.3, uv)
     │   ├── rules/                    # Rules (约束性规范)
     │   │   ├── preferences.md        # 编码偏好(v2.1新增库复用原则✨)
+    │   │   ├── frontend-style.md     # 前端 UI 风格与工程规范(v2.3新增✨)
     │   │   ├── python-style.md       # Python 风格规范
     │   │   └── claude-code-defensive.md  # 防御性规则(v2.1新增检查原则✨)
     │   └── skills/                   # ✨ v2.2新增: Skills (可执行流程)
@@ -32,6 +33,7 @@ CC-Rules/
 - ✅ **README 移除 project-level/project-local 模板引用**: 项目级配置在具体项目 `.claude/` 中维护
 - ✅ **Skills 增加文档落盘约束**: 默认只在对话中输出,除非明确要求保存文件
 - ✅ **Pydantic 示例更新为 v2 风格**
+- ✅ **新增前端规则**: UI 风格约束 + Vue/React 工程规范
 
 ### v2.2 重构优化 (2025-12-13)
 - ✅ **Rules 和 Skills 明确分离**: 创建独立 `skills/` 目录
