@@ -57,6 +57,10 @@ git push origin --delete feature/SMO-123-subject-enrollment
 
 遵循 [Conventional Commits](https://www.conventionalcommits.org/):
 
+**原则**:
+- 一次提交只做一件事(原子性),不要混杂多个不相关改动
+- 提交信息保持简洁,默认只写一行 subject(不写长篇总结)
+
 ```bash
 <type>(<scope>): <subject>
 
@@ -105,7 +109,7 @@ def test_create_trial_should_return_trial_with_id():
     assert result.status == "draft"
 
 # 运行测试(预期失败)
-# $ pytest tests/test_trial_service.py -v
+# $ uv run pytest tests/test_trial_service.py -v
 # FAILED - NameError: name 'trial_service' is not defined
 ```
 
@@ -127,7 +131,7 @@ class TrialService:
         return trial
 
 # 运行测试(预期通过)
-# $ pytest tests/test_trial_service.py -v
+# $ uv run pytest tests/test_trial_service.py -v
 # PASSED ✅
 ```
 
@@ -149,11 +153,13 @@ class TrialService:
 
 ```markdown
 ### 代码质量
-- [ ] 所有单元测试通过 (`pytest -v`)
-- [ ] 代码通过 Black 格式化 (`black .`)
-- [ ] 代码通过 Ruff 检查 (`ruff check .`)
-- [ ] 代码通过 Mypy 类型检查 (`mypy app/`)
+- [ ] 所有单元测试通过 (`uv run pytest -v`)
+- [ ] 代码通过 Black 格式化 (`uv run black .`)
+- [ ] 代码通过 Ruff 检查 (`uv run ruff check .`)
+- [ ] 代码通过 Mypy 类型检查 (`uv run mypy app/`)
 - [ ] 无遗留的 TODO 或 FIXME 注释
+- [ ] 无调试断点/临时代码(print/ipdb/pdb/breakpoint/console.log)
+- [ ] 无中间产物或临时文件被提交(如 `*.log`/`*.tmp`/`.pytest_cache` 等)
 
 ### 安全性
 - [ ] 无硬编码密码或 API Key
@@ -165,11 +171,13 @@ class TrialService:
 - [ ] 无 N+1 查询问题
 - [ ] 大批量操作使用批处理
 - [ ] 耗时操作添加了日志
+- [ ] 若有明确性能目标,关键路径有基准/压测数据(先测量后优化)
 
 ### 文档
 - [ ] 所有公共函数有 docstring
-- [ ] API 变更更新了文档
+- [ ] 若影响使用方式/API/配置,已更新现有 README/docs(不新建中间说明文档)
 - [ ] 复杂逻辑有注释说明
+- [ ] 测试放在 `tests/` 目录(或遵循项目既有测试结构,不要混用)
 ```
 
 ## 常见场景
@@ -178,19 +186,19 @@ class TrialService:
 
 ```bash
 # 1. 先搜索现有实现
-grep -r "send_email" app/
+rg "send_email" app/
 
 # 2. 阅读相关代码和测试
 cat app/services/email_service.py
 cat tests/test_email_service.py
 
 # 3. 如果要修改函数签名,检查所有调用点
-grep -r "email_service.send" app/
+rg "email_service\\.send" app/
 
 # 4. 修改代码并更新所有受影响的调用点
 
 # 5. 运行完整测试套件,不只是相关测试
-pytest
+uv run pytest
 ```
 
 ### 场景2: 发现测试失败
@@ -207,15 +215,15 @@ pytest
 
 ```bash
 # 1. 先确保现有测试全部通过
-pytest -v
+uv run pytest -v
 
 # 2. 小步重构,每步都保持测试通过
 # 3. 频繁提交,方便回滚
 
 git commit -m "refactor: extract validation logic"
-pytest -v
+uv run pytest -v
 git commit -m "refactor: rename misleading variable"
-pytest -v
+uv run pytest -v
 ```
 
 ## 注意事项
@@ -224,6 +232,7 @@ pytest -v
 - **每个 PR 只做一件事**,不要混合多个无关功能
 - **PR 大小控制在 < 400 行**,超过考虑拆分
 - **及时同步 develop 分支**,避免大量冲突
+- **删除/重命名要彻底**: 清理调用点/配置/测试,并确保全量测试通过
 
 ## 下一步
 

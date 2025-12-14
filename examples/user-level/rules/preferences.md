@@ -20,6 +20,12 @@ class userService:                  # 不要用 camelCase
         maxRetryTimes = 3           # 不要用 camelCase
 ```
 
+### 命名简洁原则
+- **清晰优先,简洁其次**: 名字要表达意图,但避免无意义的冗长和重复
+- **避免重复语义**: 如 `user_user_service`、`trial_trial_id` 这类重复
+- **只用约定俗成的缩写**: `id`/`url`/`http`/`dto`/`crud` 等；避免自造缩写
+- **不要把类型塞进名字**: 除非语义需要(如 `*_json`, `*_html`)
+
 ### 类型注解规范
 ```python
 from typing import Any, Optional, List, Dict, Union
@@ -235,6 +241,16 @@ def test_subject_enrollment_process():
     assert result.trial_id == trial.id
     assert result.subject_name == "张三"
 ```
+
+### 测试目录组织偏好
+- **优先集中式**: 默认把测试放在根目录 `tests/` 下,按模块或分层组织(`unit/`, `integration/` 等)
+- **遵循项目既有结构**: 如果项目已采用“就近 tests/”或其他约定,不要混用两套测试结构
+- **新增测试必须可独立运行**: 不依赖手工前置步骤；需要数据/服务时用 fixture/mock/container
+
+### 文件与模块规模(可维护性)
+- **软阈值**: 新增/新增量较大的文件尽量控制在 ~400 行以内,超过优先按职责拆分
+- **避免为拆分而拆分**: 对既有大文件,仅在你正在改动且继续膨胀时再考虑拆分；不做无收益重构
+- **模块化原则**: 高内聚低耦合；能复用的逻辑优先抽到共享层,避免复制粘贴
 
 ## 数据库查询偏好
 

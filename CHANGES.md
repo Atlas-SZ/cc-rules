@@ -9,6 +9,9 @@
 - Skills: 工作流默认不落盘文档(除非你明确要求创建/保存文件)
 - Rules: Pydantic 示例按 v2 风格调整(如需 v1, 以项目级规则覆盖)
 - Rules: 新增前端 UI 风格与工程规范(`examples/user-level/rules/frontend-style.md`)
+- Rules: 防御性规则补充前端 UI 风格跑偏与“幽灵代码/调试残留”防护
+- Skills: `code-development.md` 提交前清理/文档更新/uv 测试命令补全
+- Rules: `preferences.md` 补充命名简洁、测试目录组织、文件规模软阈值
 
 ## v2.2 (2025-12-13)
 

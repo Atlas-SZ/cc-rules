@@ -275,6 +275,21 @@ grep -r "@router.get.*users" routes/
 
 > 更完整的前端规则见: `~/.claude/rules/frontend-style.md`
 
+### 7. 删除不彻底 / 留下“幽灵代码”(高风险问题)
+**问题**: 代码已废弃但没有真正删除(只注释)、删除后遗漏引用点/配置/测试、或提交调试残留,导致代码库变脏且行为不确定
+
+**绝对禁止**:
+- ❌ 用“注释掉旧实现”代替删除(需要回溯请用 Git 历史)
+- ❌ 提交调试残留: `print`/`breakpoint()`/`pdb`/`ipdb`/`console.log`/临时开关
+- ❌ 删除/重命名后不清理调用点、配置、文档、测试,留下不可达或半可达的“幽灵入口”
+
+**正确做法**:
+1. **删除前先查引用**: 搜索 import/调用点/路由/配置/文档,确认影响范围
+2. **删除要彻底**: 同步移除无用文件、无用导出、无用配置项,并更新所有调用点
+3. **用测试证明行为**: 删除或替换逻辑后补齐/更新测试,并跑全量测试
+4. **解释写在正确的位置**: 不保留注释掉的旧代码；如需说明原因,优先写在 commit/PR 描述,必要时在新代码旁写一句注释
+5. **回滚用版本控制**: 需要恢复时用 Git 回滚/还原提交,不要在仓库里保留“备份代码”
+
 ## ✅ 必须遵循的流程
 
 ### 1. 复杂任务的工作流
@@ -318,7 +333,7 @@ def test_user_registration():
     assert user.is_active is True
 
 # 步骤 2: 运行测试(应该失败)
-# pytest tests/test_user.py::test_user_registration
+# uv run pytest tests/test_user.py::test_user_registration
 # FAILED - NameError: name 'register_user' is not defined
 
 # 步骤 3: 最小实现(使测试通过)

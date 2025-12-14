@@ -34,6 +34,7 @@
 ### 3. 文档撰写规范
 - PRD 文档使用 Markdown 格式
 - 技术文档使用 MkDocs 组织
+- 文档尽量集中在 `README.md` 或 `docs/`(如项目有),不要分散在各模块目录
 - 所有文档包含更新日期和版本号
 - 流程图使用 Mermaid 语法
 
@@ -48,27 +49,36 @@
 
 **原则**: 代码即文档,注释和 docstring 已经足够
 
+**允许的文档维护**:
+- ✅ 当代码变更影响使用方式/API/配置时,更新现有 README/docs 以保持一致(不新建中间说明文档；不确定则先问)
+
+### 5. 工具与环境约束
+- Python 依赖管理工具统一使用 `uv`
+- 必须使用项目虚拟环境运行代码(如 `.venv/`),禁止全局安装依赖或污染系统 Python
+- 依赖定义以 `pyproject.toml` 为准；如有锁文件优先使用 `uv.lock`(旧项目按既有 `requirements.txt`/工具链执行,不擅自迁移)
+
 ## 常用命令速查
 
 ```bash
 # Python 环境管理
+uv venv                     # 创建本地虚拟环境(.venv)
 uv sync                     # 安装/同步依赖
 uv add <package>            # 添加新包
-uv run pytest               # 运行测试
+uv run pytest               # 运行测试(在虚拟环境中)
 
 # Django 项目
-python manage.py makemigrations
-python manage.py migrate
-python manage.py runserver
+uv run python manage.py makemigrations
+uv run python manage.py migrate
+uv run python manage.py runserver
 
 # FastAPI 项目
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uv run uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 # 代码质量
-black .                     # 代码格式化
-ruff check .               # 代码检查
-mypy .                     # 类型检查
-pytest --cov=src --cov-report=html
+uv run black .             # 代码格式化
+uv run ruff check .        # 代码检查
+uv run mypy .              # 类型检查
+uv run pytest --cov=src --cov-report=html
 
 # 数据库
 psql -U postgres -d <dbname>
