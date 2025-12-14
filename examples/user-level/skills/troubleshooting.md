@@ -8,6 +8,8 @@
 
 系统化地排查和解决生产或开发环境中的问题,包括功能错误、性能问题、异常崩溃等。
 
+> **文档约束**: 默认只在对话中输出结论与步骤；只有当你明确要求“保存为文件/写入 docs/…”时才创建或修改文档文件。
+
 ## 步骤
 
 ### 第一步: 信息收集
@@ -236,7 +238,7 @@ for trial in trials:
 - [ ] 更新团队知识库
 
 ### 保存位置
-`docs/troubleshooting/n-plus-one-query-fix.md`
+如需落盘,建议保存到: `docs/troubleshooting/n-plus-one-query-fix.md`
 ```
 
 ## 常见问题类型

@@ -1,6 +1,8 @@
 # Claude Code Memory & Rules 配置示例
 
-这是一套完整的 Claude Code 三层级配置示例,专为 **CRO 行业 IT 数字化创新部** 定制。
+这是我的 Claude Code **用户级配置示例(User Level)**,用于部署到 `~/.claude/` 并跨项目复用。
+
+> 项目级配置请在具体项目的 `.claude/` 目录中维护(本仓库暂不提供 `examples/project-level/`)。
 
 ## 📋 目录结构
 
@@ -9,7 +11,7 @@ CC-Rules/
 ├── README.md                          # 本文件
 └── examples/
     ├── user-level/                    # 用户级配置(部署到 ~/.claude/)
-    │   ├── CLAUDE.md                 # 个人全局配置(v2.2精简优化✨)
+    │   ├── CLAUDE.md                 # 个人全局配置(v2.3, uv)
     │   ├── rules/                    # Rules (约束性规范)
     │   │   ├── preferences.md        # 编码偏好(v2.1新增库复用原则✨)
     │   │   ├── python-style.md       # Python 风格规范
@@ -19,34 +21,21 @@ CC-Rules/
     │       ├── requirement-analysis.md   # 需求分析工作流
     │       ├── code-development.md       # 代码开发工作流
     │       └── troubleshooting.md        # 问题排查工作流
-    ├── project-level/                 # 项目级配置(部署到项目 .claude/)
-    │   ├── CLAUDE.md                 # 项目通用配置(v2.1增强TDD,v2.2精简✨)
-    │   └── rules/
-    │       ├── cro-domain/
-    │       │   ├── smo-system.md     # SMO 管理系统规则
-    │       │   ├── edc-iit.md        # EDC-IIT 系统规则
-    │       │   └── medical-writing.md  # 医学撰写规则(待创建)
-    │       ├── backend/
-    │       │   ├── django-patterns.md  # Django 模式(待创建)
-    │       │   ├── fastapi-patterns.md # FastAPI 模式
-    │       │   └── database.md         # 数据库规范(待创建)
-    │       ├── ai-development/
-    │       │   ├── dify.md             # Dify 开发规则(待创建)
-    │       │   ├── langchain.md        # LangChain 规则(待创建)
-    │       │   └── llm-integration.md  # LLM 集成规则(待创建)
-    │       ├── security.md            # 安全与合规
-    │       └── testing.md             # 测试规范(待创建)
-    └── project-local/                 # 本地私有配置(不提交 Git)
-        └── CLAUDE.local.md           # 个人本地配置
 ```
 
 ## 🆕 2025 年版本更新
 
-**当前版本**: v2.2 - 重构优化版
+**当前版本**: v2.3 - User Level 专注版
+
+### v2.3 User Level 专注版 (2025-12-14)
+- ✅ **Python 包管理统一为 uv**
+- ✅ **README 移除 project-level/project-local 模板引用**: 项目级配置在具体项目 `.claude/` 中维护
+- ✅ **Skills 增加文档落盘约束**: 默认只在对话中输出,除非明确要求保存文件
+- ✅ **Pydantic 示例更新为 v2 风格**
 
 ### v2.2 重构优化 (2025-12-13)
 - ✅ **Rules 和 Skills 明确分离**: 创建独立 `skills/` 目录
-- ✅ **内容精简**: 用户级配置精简 30%,项目级 TDD 示例精简 60%
+- ✅ **内容精简**: 用户级配置精简 30%
 - ✅ **分层优化**: 移除用户级的项目特定内容
 - ✅ **结构清晰**: 每个文件职责更加明确
 
@@ -85,6 +74,7 @@ CC-Rules/
 - 示例: Rule "所有代码必须通过测试" + Skill "代码开发工作流中的提交前自查"
 
 ## 🎯 三层级配置说明
+> 这里保留“三层级”的概念说明,但本仓库目前只提供 User Level 示例。
 
 ### 1️⃣ 用户级配置(User Level)
 **部署位置**: `~/.claude/`
@@ -153,49 +143,20 @@ ls -la ~/.claude/
 # 应该看到 CLAUDE.md、rules/ 和 skills/ 目录
 ```
 
-### 步骤 2: 部署项目级配置
+### 步骤 2: (可选)在项目中启用项目级配置
 
 ```bash
-# 假设你的项目在 ~/projects/cro-platform
-
-# 1. 进入项目目录
-cd ~/projects/cro-platform
-
-# 2. 创建 .claude 目录
-mkdir -p .claude/rules/{cro-domain,backend,ai-development}
-
-# 3. 复制主配置文件
-cp /path/to/CC-Rules/examples/project-level/CLAUDE.md .claude/CLAUDE.md
-
-# 4. 复制 rules 文件
-cp /path/to/CC-Rules/examples/project-level/rules/cro-domain/* .claude/rules/cro-domain/
-cp /path/to/CC-Rules/examples/project-level/rules/backend/* .claude/rules/backend/
-cp /path/to/CC-Rules/examples/project-level/rules/security.md .claude/rules/
-
-# 5. 提交到 Git
-git add .claude/
-git commit -m "feat: add Claude Code memory configuration"
-git push
+# 在具体项目里维护 .claude/ (本仓库不提供 project-level 模板)
+mkdir -p .claude/rules
+touch .claude/CLAUDE.md
 ```
 
-### 步骤 3: 部署本地私有配置
+### 步骤 3: (可选)项目本地私有配置
 
 ```bash
-# 在项目根目录
-cd ~/projects/cro-platform
-
-# 1. 复制本地配置模板
-cp /path/to/CC-Rules/examples/project-local/CLAUDE.local.md ./CLAUDE.local.md
-
-# 2. 编辑文件,填入你的实际配置
-vim CLAUDE.local.md
-
-# 3. 确保在 .gitignore 中
+# 在项目根目录创建本地私有配置,并确保 gitignore
+touch CLAUDE.local.md
 echo "CLAUDE.local.md" >> .gitignore
-
-# 4. 提交 .gitignore 变更
-git add .gitignore
-git commit -m "chore: add CLAUDE.local.md to gitignore"
 ```
 
 ## 🔧 验证部署
@@ -213,8 +174,8 @@ claude
 # 3. 你应该看到加载的 memory 文件列表:
 # - User memory: ~/.claude/CLAUDE.md
 # - User rules: ~/.claude/rules/*.md
-# - Project memory: ./.claude/CLAUDE.md
-# - Project rules: ./.claude/rules/**/*.md
+# - Project memory: ./.claude/CLAUDE.md (如果存在)
+# - Project rules: ./.claude/rules/**/*.md (如果存在)
 # - Project local: ./CLAUDE.local.md (如果存在)
 ```
 
@@ -229,8 +190,8 @@ claude
 # 期望 Claude Code 会:
 # 1. 使用 FastAPI 框架
 # 2. 包含类型注解和 docstring
-# 3. 遵循 CRO 领域的业务逻辑(参考 smo-system.md)
-# 4. 添加审计日志(参考 security.md)
+# 3. 遵循你项目自己的领域规则(项目级 .claude/rules/)
+# 4. 添加必要的安全与审计约束(项目级规则优先)
 # 5. 使用正确的响应格式
 ```
 

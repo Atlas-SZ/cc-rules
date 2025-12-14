@@ -22,7 +22,7 @@ class userService:                  # 不要用 camelCase
 
 ### 类型注解规范
 ```python
-from typing import Optional, List, Dict, Union
+from typing import Any, Optional, List, Dict, Union
 from datetime import datetime
 
 # ✅ 必须包含类型注解

@@ -85,11 +85,13 @@ def get_trial_info(trial_id: int) -> TrialDict:
 
 ### Pydantic 模型类型注解
 ```python
-from pydantic import BaseModel, Field, validator
 from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 class SubjectSchema(BaseModel):
     """受试者数据模型."""
+
+    model_config = ConfigDict(from_attributes=True)  # 允许从 ORM 对象创建
 
     id: int = Field(..., description="受试者 ID")
     name: str = Field(..., min_length=1, max_length=100)
@@ -97,14 +99,12 @@ class SubjectSchema(BaseModel):
     enrollment_date: datetime
     trial_id: int
 
-    class Config:
-        from_attributes = True  # 允许从 ORM 对象创建
-
-    @validator("enrollment_date")
-    def validate_enrollment_date(cls, v: datetime) -> datetime:
-        if v > datetime.now():
+    @field_validator("enrollment_date")
+    @classmethod
+    def validate_enrollment_date(cls, value: datetime) -> datetime:
+        if value > datetime.now():
             raise ValueError("入组日期不能是未来时间")
-        return v
+        return value
 ```
 
 ### 泛型和协议
