@@ -2,6 +2,18 @@
 
 > 本仓库仅包含 User Level 示例(`examples/user-level/`)；项目级配置请在具体项目的 `.claude/` 中维护。
 
+## v2.6 (2025-12-14)
+
+- Remove: 删除自定义 `skills/` 目录,避免与 Claude Code 内置概念混淆
+- Rules: 将最小工作方式(SDD→TDD/Debug 循环/测试层级)收敛到 `claude-code-defensive.md`
+- Docs: README/用户级 `CLAUDE.md` 更新目录结构与部署说明
+
+## v2.5 (2025-12-14)
+
+- Skills: 默认工作流升级为 SDD→TDD,并将 Skills 整体压缩为模板/清单(减少冗余示例)
+- Rules: `claude-code-defensive.md` 复杂任务流程补充“先写 Spec 再编码”
+- Docs: README/用户级 CLAUDE.md 同步更新
+
 ## v2.4 (2025-12-14)
 
 - Rules: 合并 `preferences.md` 到 `python-style.md`，删除重复条目并精简示例

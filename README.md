@@ -11,21 +11,25 @@ CC-Rules/
 ├── README.md                          # 本文件
 └── examples/
     ├── user-level/                    # 用户级配置(部署到 ~/.claude/)
-    │   ├── CLAUDE.md                 # 个人全局配置(v2.4, uv)
+    │   ├── CLAUDE.md                 # 个人全局配置(v2.6, uv)
     │   ├── rules/                    # Rules (约束性规范)
     │   │   ├── frontend-style.md     # 前端 UI 风格与工程规范(v2.3新增✨)
     │   │   ├── python-style.md       # Python 开发规范(已合并偏好/复用/测试等共性条目)
     │   │   └── claude-code-defensive.md  # 防御性规则(v2.1新增检查原则✨)
-    │   └── skills/                   # ✨ v2.2新增: Skills (可执行流程)
-    │       ├── README.md             # Skills 索引
-    │       ├── requirement-analysis.md   # 需求分析工作流
-    │       ├── code-development.md       # 代码开发工作流
-    │       └── troubleshooting.md        # 问题排查工作流
 ```
 
 ## 🆕 2025 年版本更新
 
-**当前版本**: v2.4 - 规则精简版
+**当前版本**: v2.6 - 去除 skills 目录
+
+### v2.6 去除 skills 目录 (2025-12-14)
+- ✅ **避免命名冲突**: 不再维护自定义 `skills/`,避免与 Claude Code 内置概念混淆
+- ✅ **工作方式收敛到 Rules**: SDD→TDD/Debug 循环/测试层级补充到 `claude-code-defensive.md`
+
+### v2.5 SDD→TDD 工作流 (2025-12-14)
+- ✅ **开发流程升级**: 默认 SDD(规格驱动) → TDD(细节测试驱动)
+- ✅ **更 AI 向**: 工作流内容压缩为模板/清单(减少人类解释与冗余示例)
+- ✅ **防御规则同步**: 复杂任务先写 Spec 再编码
 
 ### v2.4 规则精简版 (2025-12-14)
 - ✅ **规则去重与引用**: Python 共性规范集中到 `python-style.md`
@@ -49,7 +53,7 @@ CC-Rules/
 - ✅ **库复用原则**: 不重复造轮子,优先使用成熟现成库
 - ✅ **修改前检查原则**: 防止功能重复和冲突
 - ✅ **集中式目录结构**: tests/docs 集中管理
-- ✅ **TDD 工作流强制**: Red-Green-Refactor 循环
+- ✅ **TDD 内环**: Red-Green-Refactor 循环(在 v2.5 起默认前置 SDD 规格)
 
 ### v2.0 社区反馈增强 (2025-12-13)
 基于 Claude Code 用户社区反馈,解决以下常见问题:
@@ -63,21 +67,21 @@ CC-Rules/
 
 ## 💡 核心概念
 
-### Rules vs Skills
+### Rules vs Workflows
 
 **Rules (规则)**:
 - 约束性规范,告诉 Claude "如何做"/"不要做什么"
 - 示例: "禁止修改测试"、"使用 FastAPI 框架"、"代码必须有类型注解"
 - 位置: `rules/` 目录
 
-**Skills (技能)**:
-- 可执行的工作流程,描述"做什么"的步骤化指南
-- 示例: "需求分析流程"、"代码开发工作流"、"问题排查步骤"
-- 位置: `skills/` 目录
+**Workflows (可执行工作流/命令化流程)**:
+- 更适合通过 Claude Code 的 workflow/plugin 能力落地(或放到项目级约定里)
+- 本仓库不维护自定义 `skills/` 目录；仅保留最小“工作方式”在 `claude-code-defensive.md`
 
-**配合使用**:
-- Rules 定义边界 → Skills 提供路径
-- 示例: Rule "所有代码必须通过测试" + Skill "代码开发工作流中的提交前自查"
+**默认工作方式(精简版)**:
+- 复杂任务: 先写 Spec(SDD)+计划,确认后再实现
+- 细节层: TDD(必要时加 Contract/Integration/Property-based/E2E)
+- 排查: 复现 → 假设 → 隔离变量 → 最小修复 → 回归验证
 
 ## 🎯 三层级配置说明
 > 这里保留“三层级”的概念说明,但本仓库目前只提供 User Level 示例。
@@ -136,17 +140,20 @@ CC-Rules/
 ### 步骤 1: 部署用户级配置
 
 ```bash
-# 1. 创建目录
-mkdir -p ~/.claude/rules ~/.claude/skills
+# 0. 确保 Claude Code 已初始化(必须存在 ~/.claude)
+test -d ~/.claude || (echo "ERROR: ~/.claude 不存在，请先安装并运行一次 Claude Code" >&2; exit 1)
 
-# 2. 复制文件
+# 1. 推荐: 一键部署(会把旧 CLAUDE.md 和 rules/ 移动到本仓库的 backup/ 下)
+./deploy_user_level.sh
+
+# 2. 或手动部署
+mkdir -p ~/.claude/rules
 cp examples/user-level/CLAUDE.md ~/.claude/CLAUDE.md
 cp examples/user-level/rules/* ~/.claude/rules/
-cp examples/user-level/skills/* ~/.claude/skills/
 
 # 3. 验证
 ls -la ~/.claude/
-# 应该看到 CLAUDE.md、rules/ 和 skills/ 目录
+# 应该看到 CLAUDE.md 和 rules/ 目录
 ```
 
 ### 步骤 2: (可选)在项目中启用项目级配置

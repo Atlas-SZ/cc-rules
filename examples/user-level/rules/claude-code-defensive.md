@@ -297,12 +297,17 @@ grep -r "@router.get.*users" routes/
 
 **强制流程**:
 ```markdown
-## 步骤 1: 制定计划(不要跳过)
-我将:
-1. 分析需求
-2. 列出所有步骤
-3. 识别潜在风险
-4. 估算工作量
+## 步骤 1: 写 Spec + 计划(不要跳过)
+Spec(1 屏内):
+- Goal / Non-goals
+- Interfaces(API/CLI/UI/DB)
+- Acceptance criteria
+- Test plan(新增/调整哪些测试,跑哪些命令)
+
+计划:
+1. 列出所有步骤
+2. 识别风险与依赖
+3. 估算工作量
 
 等待用户确认 ⏸️
 
@@ -324,31 +329,26 @@ grep -r "@router.get.*users" routes/
 (跳过了计划阶段)
 ```
 
-### 2. TDD 工作流(推荐)
+### 2. 细节 TDD(推荐)
 ```python
-# 步骤 1: 写测试(先失败)
-def test_user_registration():
-    user = register_user("test@example.com", "password123")
-    assert user.email == "test@example.com"
-    assert user.is_active is True
+def test_xxx_should_yyy() -> None:
+    ...
 
-# 步骤 2: 运行测试(应该失败)
-# uv run pytest tests/test_user.py::test_user_registration
-# FAILED - NameError: name 'register_user' is not defined
-
-# 步骤 3: 最小实现(使测试通过)
-def register_user(email: str, password: str) -> User:
-    return User(email=email, is_active=True)
-
-# 步骤 4: 测试通过后重构
-def register_user(email: str, password: str) -> User:
-    # 添加验证、密码哈希等
-    validate_email(email)
-    hashed_password = hash_password(password)
-    return User(email=email, password=hashed_password, is_active=True)
+# uv run pytest -q
 ```
 
-### 3. 任务拆分策略
+**测试层级(按需,从外到内)**:
+- Contract/Integration: 对外 API/事件/消息的契约与关键路径
+- Property-based: 复杂边界/算法/校验(如 Hypothesis)
+- E2E/视觉回归: UI 关键流程少量冒烟与回归
+
+### 3. 排查/Debug 循环(遇到 Bug)
+
+- 复现 → 最小输入/最小步骤
+- 提出 2-5 个可验证假设 → 一次只改一个变量验证(隔离变量)
+- 最小修复 → 补回归点(测试/断言/监控) → 清理调试残留
+
+### 4. 任务拆分策略
 **如果任务太复杂(超过 15 分钟)**:
 
 ```markdown
@@ -424,9 +424,7 @@ All tests passed (12 passed in 2.5s)
 ### 每次提交代码前自查
 ```markdown
 - [ ] 所有测试通过
-- [ ] 代码通过 black 格式化
-- [ ] 通过 ruff 检查
-- [ ] 通过 mypy 类型检查
+- [ ] 通过项目约定的格式化/静态检查/类型检查(Python: `uv run black .` / `uv run ruff check .` / `uv run mypy .`)
 - [ ] 所有公共函数有 docstring
 - [ ] 没有硬编码的敏感信息
 - [ ] 没有修改现有测试(除非有充分理由)
@@ -516,17 +514,9 @@ grep -r "download.*csv" app/
 
 ## 🔄 持续改进
 
-这些规则基于 2025 年社区反馈制定。如果你发现:
+这些规则基于 2025.12 年社区反馈制定。如果你发现:
 - 规则矛盾
 - 规则不清晰
 - 规则不适用
 
 请告诉我,我会更新规则。
-
-## 📖 参考资料
-
-社区来源:
-- [DoltHub - Claude Code Gotchas](https://www.dolthub.com/blog/2025-06-30-claude-code-gotchas/)
-- [How To Stop Overengineering](https://www.nathanonn.com/how-to-stop-claude-code-from-overengineering-everything/)
-- [GitHub Issue #6159 - Agent Reliability](https://github.com/anthropics/claude-code/issues/6159)
-- [Anthropic Best Practices](https://www.anthropic.com/engineering/claude-code-best-practices)

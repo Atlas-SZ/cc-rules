@@ -15,7 +15,7 @@ What it does:
   2) Copy this repo's examples/user-level/CLAUDE.md and examples/user-level/rules/* into DEST_DIR
 
 Notes:
-  - Only deploys CLAUDE.md + rules (does NOT deploy skills)
+  - Only deploys CLAUDE.md + rules
   - DEST_DIR must already exist (if not, Claude likely isn't installed)
   - Moves old CLAUDE.md and rules/ into backup (no rm)
 EOF
