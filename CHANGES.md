@@ -2,6 +2,11 @@
 
 > 本仓库仅包含 User Level 示例(`examples/user-level/`)；项目级配置请在具体项目的 `.claude/` 中维护。
 
+## v2.4 (2025-12-14)
+
+- Rules: 合并 `preferences.md` 到 `python-style.md`，删除重复条目并精简示例
+- Docs: README 同步目录结构与版本号
+
 ## v2.3 (2025-12-14)
 
 - User Level: Python 依赖管理统一为 uv(`uv sync`/`uv add`/`uv run`)
@@ -11,7 +16,6 @@
 - Rules: 新增前端 UI 风格与工程规范(`examples/user-level/rules/frontend-style.md`)
 - Rules: 防御性规则补充前端 UI 风格跑偏与“幽灵代码/调试残留”防护
 - Skills: `code-development.md` 提交前清理/文档更新/uv 测试命令补全
-- Rules: `preferences.md` 补充命名简洁、测试目录组织、文件规模软阈值
 
 ## v2.2 (2025-12-13)
 

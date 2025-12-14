@@ -11,11 +11,10 @@ CC-Rules/
 ├── README.md                          # 本文件
 └── examples/
     ├── user-level/                    # 用户级配置(部署到 ~/.claude/)
-    │   ├── CLAUDE.md                 # 个人全局配置(v2.3, uv)
+    │   ├── CLAUDE.md                 # 个人全局配置(v2.4, uv)
     │   ├── rules/                    # Rules (约束性规范)
-    │   │   ├── preferences.md        # 编码偏好(v2.1新增库复用原则✨)
     │   │   ├── frontend-style.md     # 前端 UI 风格与工程规范(v2.3新增✨)
-    │   │   ├── python-style.md       # Python 风格规范
+    │   │   ├── python-style.md       # Python 开发规范(已合并偏好/复用/测试等共性条目)
     │   │   └── claude-code-defensive.md  # 防御性规则(v2.1新增检查原则✨)
     │   └── skills/                   # ✨ v2.2新增: Skills (可执行流程)
     │       ├── README.md             # Skills 索引
@@ -26,7 +25,12 @@ CC-Rules/
 
 ## 🆕 2025 年版本更新
 
-**当前版本**: v2.3 - User Level 专注版
+**当前版本**: v2.4 - 规则精简版
+
+### v2.4 规则精简版 (2025-12-14)
+- ✅ **规则去重与引用**: Python 共性规范集中到 `python-style.md`
+- ✅ **精简示例**: 删除冗余示例与重复条目,保留最小核心示例
+- ✅ **按需加载**: 继续通过 `paths` 限定规则生效范围
 
 ### v2.3 User Level 专注版 (2025-12-14)
 - ✅ **Python 包管理统一为 uv**

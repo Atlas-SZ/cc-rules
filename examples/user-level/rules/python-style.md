@@ -1,543 +1,99 @@
-# Python 代码风格规范
+# Python 开发规范
 
 > **部署位置**: `~/.claude/rules/python-style.md`
 > **作用范围**: 所有 Python 项目
 > **强制级别**: 硬性要求(除非项目规则另有说明)
 
 ---
-paths: "**/*.py"
+paths:
+  - "**/*.py"
+  - "**/pyproject.toml"
+  - "**/requirements*.txt"
+  - "**/.pre-commit-config.yaml"
 ---
 
-## 代码格式化工具链
+## 工具链
 
-### 必须使用的工具
-```bash
-# pyproject.toml 配置
-[tool.black]
-line-length = 88
-target-version = ['py311']
-include = '\.pyi?$'
+- 格式化: Black(行长 88)
+- 静态检查: Ruff
+- 类型检查: Mypy(尽量严格)
+- 命令统一用 uv 执行: `uv run black .`、`uv run ruff check .`、`uv run mypy .`
+- 配置以项目现有 `pyproject.toml` 为准；无配置时按以上最小默认值执行,不要把整段工具配置重复粘贴进规则
 
-[tool.ruff]
-line-length = 88
-select = ["E", "F", "I", "N", "W", "UP", "B", "C4", "SIM"]
-ignore = ["E501"]  # 行长由 black 处理
+## 类型注解与数据校验
 
-[tool.mypy]
-python_version = "3.11"
-strict = true
-warn_return_any = true
-warn_unused_configs = true
-disallow_untyped_defs = true
-```
+- 所有函数/方法必须有类型注解(入参/返回值)
+- 优先 Python 3.10+ 内置类型: `list[str]`、`dict[str, int]`、`str | None`
+- 避免大范围 `Any`/`cast`/`# type: ignore`；必须使用时仅限局部并说明原因
+- 数据校验默认用 Pydantic(v2)；从 ORM 转换时使用 `ConfigDict(from_attributes=True)`
 
-### Pre-commit 钩子
-```yaml
-# .pre-commit-config.yaml
-repos:
-  - repo: https://github.com/psf/black
-    rev: 24.4.2
-    hooks:
-      - id: black
-
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.0
-    hooks:
-      - id: ruff
-        args: [--fix]
-
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.10.0
-    hooks:
-      - id: mypy
-        additional_dependencies: [types-all]
-```
-
-## 类型注解最佳实践
-
-### 基础类型注解
 ```python
-from typing import List, Dict, Set, Tuple, Optional, Union, Any
-from collections.abc import Sequence, Mapping
+from pydantic import BaseModel, ConfigDict
 
-# ✅ Python 3.10+ 推荐使用内置类型
-def process_data(
-    items: list[str],                    # 而非 List[str]
-    mapping: dict[str, int],             # 而非 Dict[str, int]
-    optional_value: str | None = None,   # 而非 Optional[str]
-) -> tuple[bool, str]:                   # 而非 Tuple[bool, str]
-    pass
 
-# ✅ 复杂类型组合
-from typing import TypedDict, Literal
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
 
-TrialStatus = Literal["draft", "recruiting", "ongoing", "completed"]
-
-class TrialDict(TypedDict):
     id: int
-    name: str
-    status: TrialStatus
-    subject_count: int
-
-def get_trial_info(trial_id: int) -> TrialDict:
-    pass
+    email: str
 ```
 
-### Pydantic 模型类型注解
+## Docstring 与注释
+
+- 公共模块/类/函数必须有 docstring(Google 风格)
+- 复杂逻辑允许少量注释,但不要写“解释代码在做什么”的废话注释
+- 不要保留被注释掉的旧实现(需要回溯用 Git)
+
 ```python
-from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, field_validator
-
-class SubjectSchema(BaseModel):
-    """受试者数据模型."""
-
-    model_config = ConfigDict(from_attributes=True)  # 允许从 ORM 对象创建
-
-    id: int = Field(..., description="受试者 ID")
-    name: str = Field(..., min_length=1, max_length=100)
-    age: int = Field(..., ge=18, le=100, description="年龄(18-100)")
-    enrollment_date: datetime
-    trial_id: int
-
-    @field_validator("enrollment_date")
-    @classmethod
-    def validate_enrollment_date(cls, value: datetime) -> datetime:
-        if value > datetime.now():
-            raise ValueError("入组日期不能是未来时间")
-        return value
-```
-
-### 泛型和协议
-```python
-from typing import TypeVar, Generic, Protocol
-from abc import ABC, abstractmethod
-
-T = TypeVar("T")
-
-class Repository(Generic[T], ABC):
-    """通用仓储模式."""
-
-    @abstractmethod
-    async def get(self, id: int) -> T | None:
-        pass
-
-    @abstractmethod
-    async def create(self, obj: T) -> T:
-        pass
-
-    @abstractmethod
-    async def update(self, id: int, obj: T) -> T:
-        pass
-
-class TrialRepository(Repository[Trial]):
-    async def get(self, id: int) -> Trial | None:
-        return await Trial.objects.filter(id=id).afirst()
-```
-
-## 函数和方法设计
-
-### 函数参数规范
-```python
-# ✅ 推荐: 参数分组清晰
-def create_trial(
-    # 必填参数
-    name: str,
-    sponsor: str,
-    # 可选参数(带默认值)
-    status: TrialStatus = "draft",
-    target_enrollment: int = 100,
-    # 关键字参数
-    *,
-    description: str | None = None,
-    metadata: dict[str, Any] | None = None,
-) -> Trial:
-    """创建临床试验.
+def enroll_subject(trial_id: int, subject_id: int) -> None:
+    """Enroll a subject into a trial.
 
     Args:
-        name: 试验名称
-        sponsor: 申办方
-        status: 试验状态,默认为草稿
-        target_enrollment: 目标入组人数
-        description: 试验描述(仅关键字参数)
-        metadata: 元数据(仅关键字参数)
+        trial_id: Trial identifier.
+        subject_id: Subject identifier.
+
+    Raises:
+        ValueError: If the trial is not recruitable.
     """
-    pass
-
-# 使用时必须明确传递关键字
-trial = create_trial(
-    "新药 III 期临床试验",
-    "ABC 制药",
-    description="评估新药的疗效和安全性"
-)
+    ...
 ```
 
-### 返回值规范
-```python
-from typing import NamedTuple
+## 命名与结构
 
-# ✅ 使用 NamedTuple 返回多个值
-class EnrollmentResult(NamedTuple):
-    success: bool
-    subject_id: int | None
-    error_message: str | None
+- 命名: `snake_case`(函数/变量), `PascalCase`(类), `UPPER_SNAKE_CASE`(常量)
+- 命名清晰但不冗长；避免重复语义；只用约定俗成的缩写(`id`/`url`/`http` 等)
+- 导入顺序: 标准库 → 第三方 → 本地；不要为了省事混在一起
+- 文件规模软阈值: 新增/新增量较大的文件尽量控制在 ~400 行以内；超过优先按职责拆分
+- 模块化原则: 高内聚低耦合；优先复用已有模块,避免复制粘贴
 
-def enroll_subject(trial_id: int, subject_data: dict) -> EnrollmentResult:
-    try:
-        subject = create_subject(trial_id, subject_data)
-        return EnrollmentResult(True, subject.id, None)
-    except ValidationError as e:
-        return EnrollmentResult(False, None, str(e))
+## 错误处理与日志
 
-# 使用时
-result = enroll_subject(123, data)
-if result.success:
-    print(f"受试者 {result.subject_id} 入组成功")
-else:
-    print(f"入组失败: {result.error_message}")
-```
+- 捕获具体异常并补充上下文；禁止吞异常；禁止裸 `except Exception`
+- 日志要能用于排查: 关键字段(如 `user_id`/`request_id`/`trial_id`)必须可检索
+- 结构化日志是否启用以项目约定为准；不要在用户级规则里强推某个日志框架
 
-## 类设计原则
+## 测试
 
-### 数据类 vs 普通类
-```python
-from dataclasses import dataclass, field
-from datetime import datetime
+- 测试优先使用 `pytest`
+- 测试默认放在根目录 `tests/` 下,并按模块或分层组织；如项目已采用其他结构,以项目约定为准(不要混用两套结构)
+- 测试必须可独立运行；需要外部依赖时用 fixture/mock/container
 
-# ✅ 简单数据容器: 使用 dataclass
-@dataclass
-class TrialSite:
-    """试验中心信息."""
-    id: int
-    name: str
-    location: str
-    contact_email: str
-    is_active: bool = True
-    created_at: datetime = field(default_factory=datetime.now)
+## 数据库与性能
 
-# ✅ 有业务逻辑的类: 普通类
-class TrialEnrollmentManager:
-    """试验入组管理器."""
+- 简单查询优先 ORM；复杂查询可用 Raw SQL,但必须带注释说明意图
+- 避免 N+1 查询,优先使用 `select_related`/`prefetch_related` 等手段
+- 性能优化遵循“先测量后优化”；有明确性能目标时,关键路径必须有基准/压测数据
 
-    def __init__(self, trial: Trial):
-        self.trial = trial
-        self._enrolled_count = 0
+## API 与依赖管理(常用约定)
 
-    def can_enroll(self) -> bool:
-        """检查是否可以继续入组."""
-        return (
-            self.trial.status == "recruiting"
-            and self._enrolled_count < self.trial.target_enrollment
-        )
+- RESTful 命名优先: `POST /resources`、`GET /resources/{id}`，避免动词式路径
+- 依赖管理工具链以项目为准；新项目优先使用 `uv` + `pyproject.toml` + `uv.lock`
 
-    def enroll(self, subject: Subject) -> bool:
-        """入组受试者."""
-        if not self.can_enroll():
-            return False
+## 复用与避免重复
 
-        subject.status = "enrolled"
-        subject.save()
-        self._enrolled_count += 1
-        return True
-```
+- 写代码前先做两件事:
+  1. 搜索项目内是否已有实现(避免重复功能)
+  2. 搜索成熟开源库是否可直接复用(避免造轮子)
+- 如需扩展现有实现,优先选择“最小改动 + 可测试”的方式,避免引入新抽象
 
-### 继承 vs 组合
-```python
-# ❌ 避免: 过度继承
-class User:
-    pass
-
-class Admin(User):
-    pass
-
-class SuperAdmin(Admin):  # 3 层继承,难维护
-    pass
-
-# ✅ 推荐: 组合模式
-from enum import Enum
-
-class Role(str, Enum):
-    USER = "user"
-    ADMIN = "admin"
-    SUPER_ADMIN = "super_admin"
-
-class Permission:
-    """权限对象."""
-    def can_create_trial(self) -> bool:
-        pass
-
-class User:
-    def __init__(self, role: Role):
-        self.role = role
-        self.permission = self._get_permission(role)
-
-    def _get_permission(self, role: Role) -> Permission:
-        # 根据角色返回相应权限对象
-        pass
-```
-
-## 异步编程规范
-
-### Async/Await 使用
-```python
-import asyncio
-from typing import Coroutine
-
-# ✅ 异步函数类型注解
-async def fetch_trial_data(trial_id: int) -> dict[str, Any]:
-    """异步获取试验数据."""
-    async with httpx.AsyncClient() as client:
-        response = await client.get(f"/api/trials/{trial_id}")
-        return response.json()
-
-# ✅ 并发执行多个异步任务
-async def fetch_multiple_trials(
-    trial_ids: list[int]
-) -> list[dict[str, Any]]:
-    """并发获取多个试验数据."""
-    tasks = [fetch_trial_data(tid) for tid in trial_ids]
-    results = await asyncio.gather(*tasks, return_exceptions=True)
-
-    # 处理异常
-    valid_results = []
-    for result in results:
-        if isinstance(result, Exception):
-            logger.error(f"获取试验数据失败: {result}")
-        else:
-            valid_results.append(result)
-
-    return valid_results
-```
-
-### 异步上下文管理器
-```python
-from contextlib import asynccontextmanager
-
-@asynccontextmanager
-async def database_transaction():
-    """异步数据库事务上下文."""
-    transaction = await db.begin()
-    try:
-        yield transaction
-        await transaction.commit()
-    except Exception:
-        await transaction.rollback()
-        raise
-
-# 使用
-async def create_trial_with_sites(
-    trial_data: dict,
-    sites_data: list[dict]
-):
-    async with database_transaction():
-        trial = await Trial.create(**trial_data)
-        for site_data in sites_data:
-            await TrialSite.create(trial_id=trial.id, **site_data)
-```
-
-## 错误处理和日志
-
-### 自定义异常层次
-```python
-# exceptions.py
-class CROException(Exception):
-    """CRO 系统基础异常."""
-    def __init__(self, message: str, error_code: str | None = None):
-        self.message = message
-        self.error_code = error_code
-        super().__init__(message)
-
-class ValidationError(CROException):
-    """数据验证异常."""
-    pass
-
-class BusinessLogicError(CROException):
-    """业务逻辑异常."""
-    pass
-
-class ResourceNotFoundError(CROException):
-    """资源不存在异常."""
-    pass
-
-# 使用
-def get_trial(trial_id: int) -> Trial:
-    trial = Trial.objects.filter(id=trial_id).first()
-    if not trial:
-        raise ResourceNotFoundError(
-            message=f"试验不存在: {trial_id}",
-            error_code="TRIAL_NOT_FOUND"
-        )
-    return trial
-```
-
-### 结构化日志
-```python
-import structlog
-
-# 配置结构化日志
-structlog.configure(
-    processors=[
-        structlog.processors.TimeStamper(fmt="iso"),
-        structlog.stdlib.add_log_level,
-        structlog.processors.JSONRenderer()
-    ],
-)
-
-logger = structlog.get_logger()
-
-# 使用
-logger.info(
-    "trial_enrollment",
-    trial_id=trial.id,
-    subject_id=subject.id,
-    action="enroll",
-    duration_ms=duration,
-)
-```
-
-## 性能优化要点
-
-### 列表推导 vs 循环
-```python
-# ✅ 简单转换: 列表推导(更快)
-active_trials = [t for t in trials if t.is_active]
-
-# ✅ 复杂逻辑: 生成器表达式(节省内存)
-def process_large_dataset(items: list[dict]) -> list[Result]:
-    return list(
-        process_item(item)
-        for item in items
-        if is_valid(item)
-    )
-
-# ❌ 避免: 不必要的列表构建
-sum([x**2 for x in range(1000000)])  # 占用大量内存
-
-# ✅ 使用生成器
-sum(x**2 for x in range(1000000))    # 内存占用小
-```
-
-### 缓存使用
-```python
-from functools import lru_cache
-import time
-
-# ✅ 缓存纯函数结果
-@lru_cache(maxsize=128)
-def calculate_trial_statistics(trial_id: int) -> dict:
-    """计算试验统计信息(结果可缓存)."""
-    # 耗时计算
-    return statistics
-
-# ✅ 带过期时间的缓存
-from datetime import datetime, timedelta
-
-class CachedTrialService:
-    def __init__(self):
-        self._cache: dict[int, tuple[datetime, Trial]] = {}
-        self._cache_ttl = timedelta(minutes=5)
-
-    def get_trial(self, trial_id: int) -> Trial:
-        if trial_id in self._cache:
-            cached_at, trial = self._cache[trial_id]
-            if datetime.now() - cached_at < self._cache_ttl:
-                return trial
-
-        trial = fetch_trial_from_db(trial_id)
-        self._cache[trial_id] = (datetime.now(), trial)
-        return trial
-```
-
-## 代码组织和模块化
-
-### 文件结构规范
-```python
-# app/services/trial_service.py
-
-"""试验服务模块.
-
-提供试验的创建、查询、更新等业务逻辑.
-"""
-
-# 导入顺序
-import os
-from datetime import datetime
-from typing import Optional
-
-from fastapi import Depends
-from sqlalchemy.orm import Session
-
-from app.models.trial import Trial
-from app.schemas.trial import TrialCreate, TrialUpdate
-from app.core.exceptions import ResourceNotFoundError
-from app.core.database import get_db
-
-# 常量
-DEFAULT_PAGE_SIZE = 20
-
-# 服务类
-class TrialService:
-    """试验业务逻辑服务."""
-
-    def __init__(self, db: Session = Depends(get_db)):
-        self.db = db
-
-    async def create_trial(self, trial_data: TrialCreate) -> Trial:
-        """创建试验."""
-        pass
-
-    async def get_trial(self, trial_id: int) -> Trial:
-        """获取试验详情."""
-        pass
-
-# 辅助函数(私有)
-def _validate_trial_dates(start_date: datetime, end_date: datetime) -> bool:
-    """验证试验日期有效性."""
-    return end_date > start_date
-```
-
-### 避免循环导入
-```python
-# ❌ 循环导入问题
-# models/trial.py
-from models.subject import Subject  # 导入 Subject
-
-class Trial:
-    subjects: list[Subject]
-
-# models/subject.py
-from models.trial import Trial  # 导入 Trial (循环!)
-
-class Subject:
-    trial: Trial
-
-# ✅ 解决方案 1: 类型注解使用字符串
-# models/trial.py
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from models.subject import Subject
-
-class Trial:
-    subjects: list["Subject"]  # 字符串注解
-
-# ✅ 解决方案 2: 使用 forward reference
-from __future__ import annotations
-
-class Trial:
-    subjects: list[Subject]  # Python 3.10+ 延迟求值
-```
-
-## 代码审查清单
-
-在提交代码前,确保:
-
-- [ ] 所有函数都有类型注解和 docstring
-- [ ] 使用了 Black 格式化代码
-- [ ] 通过 Ruff 代码检查
-- [ ] 通过 Mypy 类型检查
-- [ ] 没有裸露的 `except Exception`
-- [ ] 日志记录了关键操作
-- [ ] 复杂逻辑有单元测试
-- [ ] 没有硬编码的敏感信息
-- [ ] 导入顺序符合规范
-- [ ] 使用了合适的异常类型
+> 任务级防御规则(如“先搜索再改”“避免过度工程化”“删除要彻底”)详见 `~/.claude/rules/claude-code-defensive.md`
