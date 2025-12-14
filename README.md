@@ -413,5 +413,5 @@ def test_all_models_have_audit_fields():
 ---
 
 **最后更新**: 2025-12-13
-**维护者**: 你的名字
-**项目**: CRO 数字化平台
+**维护者**: Atlas
+**项目**: 我爱的 CC 规则
